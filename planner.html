@@ -30,8 +30,12 @@
           <label for="utr">Your UTR rating <span class="hint">(1–16.5)</span></label>
           <input id="utr" type="number" min="1" max="16.5" step="0.1" value="11.5">
 
-          <label for="home">Home city</label>
-          <select id="home"></select>
+          <label for="home">Home city <span class="hint">(any city in the world)</span></label>
+          <div class="citybox">
+            <input id="home" autocomplete="off" placeholder="Start typing a city…" value="Spokane, Washington, United States">
+            <ul class="suggest" id="homeSuggest"></ul>
+          </div>
+          <p class="small" id="homeStatus"></p>
 
           <div class="row2">
             <div>
@@ -124,7 +128,8 @@
               <p class="small">The calendar starts with a sample list. Add real events from the ITF, UTR Pro Tour or USTA calendars so the plan reflects your actual options.</p>
               <div class="row2">
                 <div><label for="nName">Name</label><input id="nName" placeholder="e.g. ITF M15 Fayetteville"></div>
-                <div><label for="nCity">City</label><select id="nCity"></select></div>
+                <div><label for="nCity">City</label>
+                  <div class="citybox"><input id="nCity" autocomplete="off" placeholder="Start typing a city…"><ul class="suggest" id="nCitySuggest"></ul></div></div>
               </div>
               <div class="row2">
                 <div><label for="nStart">Start date</label><input id="nStart" type="date"></div>
@@ -161,7 +166,7 @@
                 <li><strong>Entry:</strong> rated at or above the event's cut-off = likely in; up to 0.4 below = borderline (qualifying or alternate list); further below = unlikely, and those events are left out of the plan.</li>
                 <li><strong>Win % per match:</strong> estimated from the gap between your UTR and the field's average UTR. Each point of UTR gap shifts the odds a lot.</li>
                 <li><strong>Expected points and prize money:</strong> the chance of reaching each round × what that round pays, scaled by your chance of getting in.</li>
-                <li><strong>Trip cost:</strong> entry fee + travel (driving cost for short trips, an airfare estimate for long ones) + hotel and food for each day of the event. Events in your home city cost only the entry fee.</li>
+                <li><strong>Trip cost:</strong> distance is measured from your home city (any city worldwide) to each event; cost is entry fee + travel (driving cost for short trips, an airfare estimate for long ones) + hotel and food for each day of the event. Events in your home city cost only the entry fee.</li>
                 <li><strong>Schedule:</strong> takes the highest-scoring events in turn, skipping any that clash on dates or would push you over budget.</li>
               </ul>
               <p class="small">All figures are estimates to compare events, not guarantees.</p>
@@ -230,14 +235,60 @@ function saveEvents() {
 const $ = id => document.getElementById(id);
 const money = n => "$" + Math.round(n).toLocaleString();
 
-function fillCities(sel, value) {
-  sel.innerHTML = Object.keys(CITIES).map(c => `<option${c === value ? " selected" : ""}>${c}</option>`).join("");
-}
-fillCities($("home"), "Spokane, WA");
-fillCities($("nCity"), "Seattle, WA");
+// ---- Worldwide city search (Open-Meteo geocoding, free, no key) ----
+let home = {name: "Spokane, Washington, United States", lat: 47.66, lon: -117.43};
+try { const h = JSON.parse(localStorage.getItem("tp-home") || "null"); if (h && h.lat != null) home = h; } catch (e) {}
+$("home").value = home.name;
+let newCity = null;
 
+function placeName(r) {
+  return [r.name, r.admin1 && r.admin1 !== r.name ? r.admin1 : null, r.country].filter(Boolean).join(", ");
+}
+function cityPicker(inputId, listId, onPick) {
+  const input = $(inputId), list = $(listId);
+  let timer, seq = 0;
+  input.addEventListener("input", () => {
+    clearTimeout(timer);
+    const q = input.value.trim();
+    if (q.length < 2) { list.innerHTML = ""; return; }
+    timer = setTimeout(async () => {
+      const my = ++seq;
+      try {
+        const r = await fetch("https://geocoding-api.open-meteo.com/v1/search?count=6&language=en&format=json&name=" + encodeURIComponent(q.split(",")[0]));
+        const data = await r.json();
+        if (my !== seq) return;
+        const res = (data.results || []);
+        list.innerHTML = res.length ? res.map((c, i) =>
+          `<li data-i="${i}">${placeName(c)}${c.population ? ` <span class="small">· pop. ${c.population.toLocaleString()}</span>` : ""}</li>`).join("")
+          : '<li class="small">No matching city found</li>';
+        list.querySelectorAll("li[data-i]").forEach(li => li.addEventListener("mousedown", ev => {
+          ev.preventDefault();
+          const c = res[+li.dataset.i];
+          const pick = {name: placeName(c), lat: c.latitude, lon: c.longitude};
+          input.value = pick.name; list.innerHTML = "";
+          onPick(pick);
+        }));
+      } catch (e) {
+        list.innerHTML = '<li class="small">City search is unavailable right now</li>';
+      }
+    }, 250);
+  });
+  input.addEventListener("blur", () => setTimeout(() => list.innerHTML = "", 150));
+}
+cityPicker("home", "homeSuggest", pick => {
+  home = pick;
+  try { localStorage.setItem("tp-home", JSON.stringify(home)); } catch (e) {}
+  $("homeStatus").textContent = "";
+  render();
+});
+cityPicker("nCity", "nCitySuggest", pick => { newCity = pick; });
+
+function coordsOf(ev) {
+  if (ev.lat != null) return [ev.lat, ev.lon];
+  return CITIES[ev.city] || [home.lat, home.lon];
+}
 function miles(a, b) {
-  const [la1, lo1] = CITIES[a], [la2, lo2] = CITIES[b];
+  const [la1, lo1] = a, [la2, lo2] = b;
   const r = Math.PI / 180, R = 3959;
   const dLa = (la2 - la1) * r, dLo = (lo2 - lo1) * r;
   const h = Math.sin(dLa / 2) ** 2 + Math.cos(la1 * r) * Math.cos(la2 * r) * Math.sin(dLo / 2) ** 2;
@@ -277,7 +328,7 @@ function analyse(ev, s) {
   expPrize *= entryP; expPts *= entryP;
 
   // Trip cost
-  const dist = miles(s.home, ev.city);
+  const dist = miles([s.home.lat, s.home.lon], coordsOf(ev));
   let travel = 0, stay = 0, how;
   if (dist < 25) { how = "home event"; }
   else {
@@ -294,7 +345,7 @@ function analyse(ev, s) {
 function settings() {
   return {
     utr: parseFloat($("utr").value) || 1,
-    home: $("home").value,
+    home: home,
     budget: parseFloat($("budget").value) || 0,
     maxEvents: parseInt($("maxEvents").value) || 1,
     from: $("from").value, to: $("to").value,
@@ -388,7 +439,7 @@ function render() {
 }
 
 document.querySelectorAll("input, select").forEach(el => {
-  if (!el.id.startsWith("n")) el.addEventListener("input", render);
+  if (!el.id.startsWith("n") && el.id !== "home") el.addEventListener("input", render);
 });
 
 $("table").addEventListener("click", e => {
@@ -402,8 +453,9 @@ $("addBtn").addEventListener("click", () => {
   const name = $("nName").value.trim();
   const start = $("nStart").value;
   if (!name || !start) { alertBox("Add a name and a start date."); return; }
+  if (!newCity || $("nCity").value !== newCity.name) { alertBox("Pick the event's city from the suggestions list."); return; }
   events.push({
-    id: "c" + Date.now(), name, city: $("nCity").value, start,
+    id: "c" + Date.now(), name, city: newCity.name, lat: newCity.lat, lon: newCity.lon, start,
     days: parseInt($("nDays").value) || 1, level: $("nLevel").value,
     fee: +$("nFee").value || 0, purse: +$("nPurse").value || 0, pts: +$("nPts").value || 0,
     cut: +$("nCut").value || 0, field: +$("nField").value || 10, draw: +$("nDraw").value

@@ -94,6 +94,11 @@ input[type=range] { padding: 0; }
 .row2 > div { min-width: 0; }
 .types label { display: flex; align-items: center; gap: 8px; font-weight: 400; margin: 4px 0; color: var(--ink); }
 .types input { width: auto; }
+.citybox { position: relative; }
+.suggest { list-style: none; margin: 2px 0 0; padding: 0; position: absolute; left: 0; right: 0; z-index: 10; background: #fff; border: 1px solid var(--line); border-radius: 6px; box-shadow: 0 6px 18px rgba(0,0,0,.08); }
+.suggest:empty { display: none; }
+.suggest li { padding: 8px 10px; cursor: pointer; font-size: .9rem; }
+.suggest li:hover { background: var(--accent-soft); }
 .weights output { float: right; font-weight: 400; color: var(--muted); }
 .summary { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 18px; }
 @media (max-width: 640px) { .summary { grid-template-columns: repeat(2, 1fr); } }

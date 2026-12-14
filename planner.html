@@ -55,6 +55,15 @@
             </div>
           </div>
 
+          <label>Tournament types I want to play</label>
+          <div id="types" class="types">
+            <label><input type="checkbox" value="Local open" checked> Local opens</label>
+            <label><input type="checkbox" value="UTR Pro Tour" checked> UTR Pro Tour</label>
+            <label><input type="checkbox" value="ITF M15" checked> ITF M15</label>
+            <label><input type="checkbox" value="ITF M25" checked> ITF M25</label>
+            <label><input type="checkbox" value="Other" checked> Other</label>
+          </div>
+
           <h2 style="margin-top:22px">What matters most</h2>
           <div class="weights">
             <label for="wPts">Ranking points <output id="wPtsOut"></output></label>
@@ -292,7 +301,8 @@ function settings() {
     wPts: +$("wPts").value, wPrize: +$("wPrize").value, wCost: +$("wCost").value,
     hotel: parseFloat($("hotel").value) || 0, food: parseFloat($("food").value) || 0,
     driveLimit: parseFloat($("driveLimit").value) || 0,
-    skipBorderline: $("skipBorderline").checked
+    skipBorderline: $("skipBorderline").checked,
+    types: [...document.querySelectorAll("#types input:checked")].map(c => c.value)
   };
 }
 
@@ -302,10 +312,17 @@ function render() {
   $("wPrizeOut").textContent = s.wPrize;
   $("wCostOut").textContent = s.wCost;
 
-  const inRange = events.filter(e => (!s.from || e.start >= s.from) && (!s.to || e.start <= s.to));
+  const inRange = events.filter(e => (!s.from || e.start >= s.from) && (!s.to || e.start <= s.to)
+    && s.types.includes(e.level));
   const rows = inRange.map(e => analyse(e, s));
 
   // Score 0–100 relative to the other events in range
+  if (!rows.length) {
+    ["sCount","sPts"].forEach(id => $(id).textContent = "0");
+    ["sCost","sPrize"].forEach(id => $(id).textContent = "$0");
+    $("plan").innerHTML = '<li class="small">No events match. Tick at least one tournament type or widen your dates.</li>';
+    $("budgetNote").textContent = ""; $("table").innerHTML = ""; return;
+  }
   const maxPts = Math.max(...rows.map(r => r.expPts), 0);
   const maxPrize = Math.max(...rows.map(r => r.expPrize), 0);
   const maxCost = Math.max(...rows.map(r => r.cost), 1);
@@ -351,7 +368,7 @@ function render() {
       <div style="text-align:right;white-space:nowrap"><strong>${money(p.cost)}</strong><br>
         <span class="small">exp. ${money(p.expPrize)} · ${p.expPts.toFixed(1)} pts</span></div>
     </li>`).join("")
-    : '<li class="small">No events fit. Try a bigger budget, wider dates, or check your UTR against the entry cut-offs.</li>';
+    : '<li class="small">No events fit. Try a bigger budget, wider dates, more tournament types, or check your UTR against the entry cut-offs.</li>';
 
   const left = s.budget - spent;
   $("budgetNote").textContent = `${money(left)} of your ${money(s.budget)} budget left.` +

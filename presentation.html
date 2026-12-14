@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Presentation | Tennis Tournament Planner</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: #0f2a44; color: #fff;
+      display: flex; flex-direction: column; min-height: 100vh;
+    }
+    .top { padding: 36px 56px 0; }
+    .top .name { font-size: 2.4rem; font-weight: 700; margin: 0; }
+    .top .sub { opacity: .7; margin: 6px 0 0; font-size: 1.05rem; }
+    .slide { flex: 1; display: grid; grid-template-columns: 1.15fr 1fr; gap: 48px; padding: 40px 56px 48px; align-items: center; }
+    @media (max-width: 860px) { .slide { grid-template-columns: 1fr; padding: 28px; } .top { padding: 28px 28px 0; } }
+    .problem h2 { font-size: .85rem; letter-spacing: .14em; text-transform: uppercase; color: #8fd3a8; margin: 0 0 18px; }
+    .problem p { font-size: 1.25rem; line-height: 1.5; margin: 0 0 20px; }
+    .problem strong { color: #8fd3a8; display: block; font-size: .85rem; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 4px; }
+    .todo { font-style: italic; opacity: .65; }
+    .cards { display: grid; gap: 22px; }
+    a.card {
+      display: block; background: #fff; color: #0f2a44; text-decoration: none;
+      border-radius: 14px; padding: 30px 32px; transition: transform .15s ease, box-shadow .15s ease;
+    }
+    a.card:hover { transform: translateY(-3px); box-shadow: 0 10px 30px rgba(0,0,0,.25); }
+    a.card .label { font-size: .8rem; letter-spacing: .14em; text-transform: uppercase; color: #2f7d4f; font-weight: 700; }
+    a.card h3 { font-size: 1.6rem; margin: 6px 0 8px; }
+    a.card p { margin: 0; color: #5d6b7a; }
+    a.card .go { margin-top: 14px; font-weight: 600; color: #2f7d4f; }
+    .back { position: fixed; bottom: 14px; right: 18px; color: #fff; opacity: .5; font-size: .85rem; }
+  </style>
+</head>
+<body>
+  <div class="top">
+    <p class="name">James</p>
+    <p class="sub">BMIS 235 Final · Tennis Tournament Planner</p>
+  </div>
+
+  <div class="slide">
+    <!-- Your three lines, word for word from the home page -->
+    <div class="problem">
+      <h2>The problem</h2>
+      <p><strong>The problem</strong><span class="todo">Paste your line from the home page.</span></p>
+      <p><strong>How I found it</strong><span class="todo">Paste your line from the home page.</span></p>
+      <p><strong>What "fixed" looks like</strong><span class="todo">Paste your line from the home page.</span></p>
+    </div>
+
+    <div class="cards">
+      <a class="card" href="planner.html">
+        <div class="label">The solution</div>
+        <h3>Tournament Planner</h3>
+        <p>Scores every event on entry chances, expected points and prize money, and full trip cost, then builds a schedule that fits the budget.</p>
+        <div class="go">Open live demo →</div>
+      </a>
+      <a class="card" href="takeaways.html">
+        <div class="label">Takeaways</div>
+        <h3>What I learned</h3>
+        <p>What this made me think, my biggest lesson, and the hardest part.</p>
+        <div class="go">Open →</div>
+      </a>
+    </div>
+  </div>
+
+  <a class="back" href="index.html">Home</a>
+</body>
+</html>

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Takeaways | Tennis Tournament Planner</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: #0f2a44; color: #fff; min-height: 100vh; padding: 40px 56px;
+    }
+    @media (max-width: 860px) { body { padding: 28px; } }
+    h1 { font-size: 2.2rem; margin: 0 0 32px; }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+    @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+    .box { background: #fff; color: #0f2a44; border-radius: 14px; padding: 28px 30px; }
+    .box .label { font-size: .8rem; letter-spacing: .14em; text-transform: uppercase; color: #2f7d4f; font-weight: 700; margin-bottom: 10px; }
+    .box p { font-size: 1.1rem; line-height: 1.5; margin: 0; }
+    .todo { font-style: italic; color: #8a96a3; }
+    .nav { margin-top: 36px; }
+    .nav a { color: #8fd3a8; margin-right: 22px; font-weight: 600; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <h1>Takeaways</h1>
+  <div class="grid">
+    <div class="box">
+      <div class="label">What this made me think</div>
+      <p class="todo">Your own thoughts, a sentence or two.</p>
+    </div>
+    <div class="box">
+      <div class="label">Biggest lesson</div>
+      <p class="todo">Your own thoughts, a sentence or two.</p>
+    </div>
+    <div class="box">
+      <div class="label">Hardest part, and how I got through it</div>
+      <p class="todo">Your own thoughts, a sentence or two.</p>
+    </div>
+  </div>
+  <div class="nav">
+    <a href="presentation.html">← Back to landing slide</a>
+    <a href="planner.html">Demo</a>
+  </div>
+</body>
+</html>

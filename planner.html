@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Planner | Tennis Tournament Planner</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site">
+    <div class="wrap">
+      <a href="index.html">🎾 Tournament Planner</a>
+      <nav>
+        <a href="index.html">Home</a>
+        <a href="presentation.html">Presentation</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap">
+      <h1>Build my tournament schedule</h1>
+      <p class="lede">Enter your details and the planner scores every event on the calendar for entry chances, expected points and prize money, and full trip cost. Then it picks the best schedule that fits your budget.</p>
+
+      <div class="planner-grid">
+        <!-- INPUTS -->
+        <section class="block" style="margin:0">
+          <h2>Your details</h2>
+
+          <label for="utr">Your UTR rating <span class="hint">(1–16.5)</span></label>
+          <input id="utr" type="number" min="1" max="16.5" step="0.1" value="11.5">
+
+          <label for="home">Home city</label>
+          <select id="home"></select>
+
+          <div class="row2">
+            <div>
+              <label for="budget">Budget ($)</label>
+              <input id="budget" type="number" min="0" step="50" value="2500">
+            </div>
+            <div>
+              <label for="maxEvents">Max events</label>
+              <input id="maxEvents" type="number" min="1" max="20" value="5">
+            </div>
+          </div>
+
+          <div class="row2">
+            <div>
+              <label for="from">From</label>
+              <input id="from" type="date" value="2027-01-01">
+            </div>
+            <div>
+              <label for="to">To</label>
+              <input id="to" type="date" value="2027-07-31">
+            </div>
+          </div>
+
+          <h2 style="margin-top:22px">What matters most</h2>
+          <div class="weights">
+            <label for="wPts">Ranking points <output id="wPtsOut"></output></label>
+            <input id="wPts" type="range" min="0" max="10" value="6">
+            <label for="wPrize">Prize money <output id="wPrizeOut"></output></label>
+            <input id="wPrize" type="range" min="0" max="10" value="4">
+            <label for="wCost">Keeping costs low <output id="wCostOut"></output></label>
+            <input id="wCost" type="range" min="0" max="10" value="7">
+          </div>
+
+          <details style="margin-top:18px">
+            <summary>Cost settings</summary>
+            <label for="hotel">Hotel per night ($)</label>
+            <input id="hotel" type="number" min="0" value="110">
+            <label for="food">Food per day ($)</label>
+            <input id="food" type="number" min="0" value="40">
+            <label for="driveLimit">Drive if under (miles)</label>
+            <input id="driveLimit" type="number" min="0" value="350">
+            <label><input id="skipBorderline" type="checkbox" style="width:auto"> Only plan events I'm likely to get into</label>
+          </details>
+        </section>
+
+        <!-- RESULTS -->
+        <div>
+          <div class="summary">
+            <div class="stat"><div class="k">Events</div><div class="v" id="sCount">0</div></div>
+            <div class="stat"><div class="k">Total cost</div><div class="v" id="sCost">$0</div></div>
+            <div class="stat"><div class="k">Exp. prize money</div><div class="v" id="sPrize">$0</div></div>
+            <div class="stat"><div class="k">Exp. ranking pts</div><div class="v" id="sPts">0</div></div>
+          </div>
+
+          <section class="block">
+            <h2>Recommended schedule</h2>
+            <ul class="plan-list" id="plan"></ul>
+            <p class="small" id="budgetNote"></p>
+          </section>
+
+          <section class="block">
+            <h2>Every event, scored</h2>
+            <p class="small">Green rows are in your schedule. Sorted by score (0–100) for your priorities.</p>
+            <div style="overflow-x:auto">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Event</th><th>Entry</th>
+                    <th class="num">Win % per match</th><th class="num">Exp. pts</th>
+                    <th class="num">Exp. prize</th><th class="num">Trip cost</th><th class="num">Score</th><th></th>
+                  </tr>
+                </thead>
+                <tbody id="table"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="block">
+            <details>
+              <summary>Add a tournament to the calendar</summary>
+              <p class="small">The calendar starts with a sample list. Add real events from the ITF, UTR Pro Tour or USTA calendars so the plan reflects your actual options.</p>
+              <div class="row2">
+                <div><label for="nName">Name</label><input id="nName" placeholder="e.g. ITF M15 Fayetteville"></div>
+                <div><label for="nCity">City</label><select id="nCity"></select></div>
+              </div>
+              <div class="row2">
+                <div><label for="nStart">Start date</label><input id="nStart" type="date"></div>
+                <div><label for="nDays">Days</label><input id="nDays" type="number" min="1" value="3"></div>
+              </div>
+              <div class="row2">
+                <div><label for="nLevel">Level</label>
+                  <select id="nLevel">
+                    <option>Local open</option><option>UTR Pro Tour</option><option>ITF M15</option><option>ITF M25</option><option>Other</option>
+                  </select></div>
+                <div><label for="nFee">Entry fee ($)</label><input id="nFee" type="number" min="0" value="75"></div>
+              </div>
+              <div class="row2">
+                <div><label for="nPurse">Total prize money ($)</label><input id="nPurse" type="number" min="0" value="5000"></div>
+                <div><label for="nPts">Winner's ranking pts</label><input id="nPts" type="number" min="0" value="0"></div>
+              </div>
+              <div class="row2">
+                <div><label for="nCut">Entry cut-off UTR <span class="hint">(0 = open)</span></label><input id="nCut" type="number" step="0.1" min="0" value="0"></div>
+                <div><label for="nField">Average field UTR</label><input id="nField" type="number" step="0.1" min="1" value="11"></div>
+              </div>
+              <label for="nDraw">Draw size</label>
+              <select id="nDraw"><option>8</option><option>16</option><option selected>32</option><option>64</option></select>
+              <p style="margin-top:14px">
+                <button class="btn" id="addBtn">Add event</button>
+                <button class="btn secondary" id="resetBtn">Reset to sample calendar</button>
+              </p>
+            </details>
+          </section>
+
+          <section class="block">
+            <details>
+              <summary>How the planner works</summary>
+              <ul class="small">
+                <li><strong>Entry:</strong> rated at or above the event's cut-off = likely in; up to 0.4 below = borderline (qualifying or alternate list); further below = unlikely, and those events are left out of the plan.</li>
+                <li><strong>Win % per match:</strong> estimated from the gap between your UTR and the field's average UTR. Each point of UTR gap shifts the odds a lot.</li>
+                <li><strong>Expected points and prize money:</strong> the chance of reaching each round × what that round pays, scaled by your chance of getting in.</li>
+                <li><strong>Trip cost:</strong> entry fee + travel (driving cost for short trips, an airfare estimate for long ones) + hotel and food for each day of the event. Events in your home city cost only the entry fee.</li>
+                <li><strong>Schedule:</strong> takes the highest-scoring events in turn, skipping any that clash on dates or would push you over budget.</li>
+              </ul>
+              <p class="small">All figures are estimates to compare events, not guarantees.</p>
+            </details>
+          </section>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site">
+    Built by <strong>James</strong> · BMIS 235 Final Project · Gonzaga University
+  </footer>
+
+<script>
+const CITIES = {
+  "Spokane, WA": [47.66, -117.43], "Seattle, WA": [47.61, -122.33], "Portland, OR": [45.52, -122.68],
+  "Boise, ID": [43.62, -116.21], "Salt Lake City, UT": [40.76, -111.89], "Sacramento, CA": [38.58, -121.49],
+  "San Francisco, CA": [37.77, -122.42], "Los Angeles, CA": [34.05, -118.24], "San Diego, CA": [32.72, -117.16],
+  "Las Vegas, NV": [36.17, -115.14], "Phoenix, AZ": [33.45, -112.07], "Tucson, AZ": [32.22, -110.97],
+  "Denver, CO": [39.74, -104.99], "Dallas, TX": [32.78, -96.80], "Houston, TX": [29.76, -95.37],
+  "Chicago, IL": [41.88, -87.63], "Atlanta, GA": [33.75, -84.39], "Orlando, FL": [28.54, -81.38],
+  "New York, NY": [40.71, -74.01], "Boston, MA": [42.36, -71.06]
+};
+
+// Sample calendar. Events are illustrative; replace with real ones via "Add a tournament".
+const SAMPLE = [
+  {name:"Spokane Winter Open", city:"Spokane, WA", start:"2027-01-16", days:2, level:"Local open", fee:60, purse:1500, pts:0, cut:0, field:9.5, draw:32},
+  {name:"UTR Pro Tour Seattle", city:"Seattle, WA", start:"2027-01-22", days:3, level:"UTR Pro Tour", fee:125, purse:7500, pts:0, cut:11.0, field:11.8, draw:32},
+  {name:"ITF M15 Los Angeles", city:"Los Angeles, CA", start:"2027-02-01", days:7, level:"ITF M15", fee:70, purse:15000, pts:15, cut:12.3, field:12.6, draw:32},
+  {name:"Portland Indoor Open", city:"Portland, OR", start:"2027-02-13", days:2, level:"Local open", fee:75, purse:2500, pts:0, cut:0, field:10.2, draw:32},
+  {name:"ITF M25 Phoenix", city:"Phoenix, AZ", start:"2027-02-22", days:7, level:"ITF M25", fee:80, purse:30000, pts:25, cut:13.1, field:13.3, draw:32},
+  {name:"UTR Pro Tour Boise", city:"Boise, ID", start:"2027-03-05", days:3, level:"UTR Pro Tour", fee:110, purse:5000, pts:0, cut:10.8, field:11.4, draw:32},
+  {name:"ITF M15 Tucson", city:"Tucson, AZ", start:"2027-03-15", days:7, level:"ITF M15", fee:70, purse:15000, pts:15, cut:12.2, field:12.5, draw:32},
+  {name:"Salt Lake Spring Open", city:"Salt Lake City, UT", start:"2027-03-27", days:2, level:"Local open", fee:65, purse:2000, pts:0, cut:0, field:10.0, draw:32},
+  {name:"UTR Pro Tour Las Vegas", city:"Las Vegas, NV", start:"2027-04-09", days:3, level:"UTR Pro Tour", fee:125, purse:7500, pts:0, cut:11.2, field:11.9, draw:32},
+  {name:"ITF M25 Sacramento", city:"Sacramento, CA", start:"2027-04-19", days:7, level:"ITF M25", fee:80, purse:30000, pts:25, cut:13.0, field:13.2, draw:32},
+  {name:"Spokane Spring Classic", city:"Spokane, WA", start:"2027-05-08", days:2, level:"Local open", fee:60, purse:1500, pts:0, cut:0, field:9.6, draw:32},
+  {name:"UTR Pro Tour Denver", city:"Denver, CO", start:"2027-05-14", days:3, level:"UTR Pro Tour", fee:120, purse:7500, pts:0, cut:11.1, field:11.8, draw:32},
+  {name:"ITF M15 San Diego", city:"San Diego, CA", start:"2027-05-24", days:7, level:"ITF M15", fee:70, purse:15000, pts:15, cut:12.1, field:12.5, draw:32},
+  {name:"Pacific NW Open", city:"Seattle, WA", start:"2027-06-05", days:3, level:"Local open", fee:85, purse:4000, pts:0, cut:0, field:10.8, draw:32},
+  {name:"ITF M25 Dallas", city:"Dallas, TX", start:"2027-06-14", days:7, level:"ITF M25", fee:80, purse:30000, pts:25, cut:13.0, field:13.3, draw:32},
+  {name:"UTR Pro Tour Portland", city:"Portland, OR", start:"2027-06-25", days:3, level:"UTR Pro Tour", fee:120, purse:7500, pts:0, cut:11.0, field:11.7, draw:32},
+  {name:"ITF M15 Chicago", city:"Chicago, IL", start:"2027-07-12", days:7, level:"ITF M15", fee:70, purse:15000, pts:15, cut:12.2, field:12.6, draw:32},
+  {name:"Boise Summer Open", city:"Boise, ID", start:"2027-07-24", days:2, level:"Local open", fee:60, purse:2000, pts:0, cut:0, field:9.8, draw:32}
+];
+
+// Share of total prize money / winner's points by finishing position (champion first).
+const PRIZE_SHARE = [0.15, 0.09, 0.055, 0.032, 0.019, 0.011, 0.006];
+const PTS_SHARE   = [1, 0.6, 0.36, 0.2, 0.1, 0.03, 0];
+
+const STORE_KEY = "tp-events-v1";
+let events = loadEvents();
+
+function loadEvents() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  return SAMPLE.map((e, i) => ({...e, id: "s" + i}));
+}
+function saveEvents() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(events)); } catch (e) {}
+}
+
+const $ = id => document.getElementById(id);
+const money = n => "$" + Math.round(n).toLocaleString();
+
+function fillCities(sel, value) {
+  sel.innerHTML = Object.keys(CITIES).map(c => `<option${c === value ? " selected" : ""}>${c}</option>`).join("");
+}
+fillCities($("home"), "Spokane, WA");
+fillCities($("nCity"), "Seattle, WA");
+
+function miles(a, b) {
+  const [la1, lo1] = CITIES[a], [la2, lo2] = CITIES[b];
+  const r = Math.PI / 180, R = 3959;
+  const dLa = (la2 - la1) * r, dLo = (lo2 - lo1) * r;
+  const h = Math.sin(dLa / 2) ** 2 + Math.cos(la1 * r) * Math.cos(la2 * r) * Math.sin(dLo / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+
+function addDays(iso, n) {
+  const d = new Date(iso + "T12:00:00");
+  d.setDate(d.getDate() + n);
+  return d;
+}
+function fmtDate(iso) {
+  return new Date(iso + "T12:00:00").toLocaleDateString(undefined, {month: "short", day: "numeric"});
+}
+
+function analyse(ev, s) {
+  // Entry chance
+  let entry, entryP;
+  if (!ev.cut || s.utr >= ev.cut) { entry = "in"; entryP = 1; }
+  else if (s.utr >= ev.cut - 0.4) { entry = "border"; entryP = 0.5; }
+  else { entry = "out"; entryP = 0.1; }
+
+  // Chance of winning each match vs the field
+  const p = Math.min(0.97, Math.max(0.03, 1 / (1 + Math.exp(-1.1 * (s.utr - ev.field)))));
+  const rounds = Math.round(Math.log2(ev.draw));
+
+  // Expected prize money & points over the number of matches won (k)
+  let expPrize = 0, expPts = 0;
+  for (let k = 0; k <= rounds; k++) {
+    const prob = k < rounds ? Math.pow(p, k) * (1 - p) : Math.pow(p, rounds);
+    const fromTop = rounds - k;
+    const prize = fromTop < PRIZE_SHARE.length ? ev.purse * PRIZE_SHARE[fromTop] : 0;
+    const pts = k > 0 && fromTop < PTS_SHARE.length ? ev.pts * PTS_SHARE[fromTop] : 0;
+    expPrize += prob * prize;
+    expPts += prob * pts;
+  }
+  expPrize *= entryP; expPts *= entryP;
+
+  // Trip cost
+  const dist = miles(s.home, ev.city);
+  let travel = 0, stay = 0, how;
+  if (dist < 25) { how = "home event"; }
+  else {
+    if (dist <= s.driveLimit) { travel = dist * 2 * 0.35; how = `drive ${Math.round(dist)} mi`; }
+    else { travel = 150 + dist * 2 * 0.11 + 60; how = `fly ${Math.round(dist)} mi`; }
+    stay = ev.days * (s.hotel + s.food);
+  }
+  const cost = ev.fee + travel + stay;
+
+  return {...ev, entry, entryP, p, expPrize, expPts, cost, travel, stay, how,
+          end: addDays(ev.start, ev.days - 1)};
+}
+
+function settings() {
+  return {
+    utr: parseFloat($("utr").value) || 1,
+    home: $("home").value,
+    budget: parseFloat($("budget").value) || 0,
+    maxEvents: parseInt($("maxEvents").value) || 1,
+    from: $("from").value, to: $("to").value,
+    wPts: +$("wPts").value, wPrize: +$("wPrize").value, wCost: +$("wCost").value,
+    hotel: parseFloat($("hotel").value) || 0, food: parseFloat($("food").value) || 0,
+    driveLimit: parseFloat($("driveLimit").value) || 0,
+    skipBorderline: $("skipBorderline").checked
+  };
+}
+
+function render() {
+  const s = settings();
+  $("wPtsOut").textContent = s.wPts;
+  $("wPrizeOut").textContent = s.wPrize;
+  $("wCostOut").textContent = s.wCost;
+
+  const inRange = events.filter(e => (!s.from || e.start >= s.from) && (!s.to || e.start <= s.to));
+  const rows = inRange.map(e => analyse(e, s));
+
+  // Score 0–100 relative to the other events in range
+  const maxPts = Math.max(...rows.map(r => r.expPts), 0);
+  const maxPrize = Math.max(...rows.map(r => r.expPrize), 0);
+  const maxCost = Math.max(...rows.map(r => r.cost), 1);
+  const wSum = (s.wPts + s.wPrize + s.wCost) || 1;
+  rows.forEach(r => {
+    const ptsN = maxPts ? r.expPts / maxPts : 0;
+    const prizeN = maxPrize ? r.expPrize / maxPrize : 0;
+    const costN = 1 - r.cost / maxCost;
+    r.score = Math.round(100 * (s.wPts * ptsN + s.wPrize * prizeN + s.wCost * costN) / wSum);
+    if (r.entry === "out") r.score = Math.round(r.score * 0.2);
+  });
+  rows.sort((a, b) => b.score - a.score);
+
+  // Greedy schedule: best first, no date clashes, within budget
+  const picked = [];
+  let spent = 0, skippedBudget = 0;
+  for (const r of rows) {
+    if (picked.length >= s.maxEvents) break;
+    if (r.entry === "out" || (s.skipBorderline && r.entry === "border")) continue;
+    const start = new Date(r.start + "T12:00:00");
+    const clash = picked.some(p => start <= p.end && r.end >= new Date(p.start + "T12:00:00"));
+    if (clash) continue;
+    if (spent + r.cost > s.budget) { skippedBudget++; continue; }
+    picked.push(r); spent += r.cost;
+  }
+  const pickedIds = new Set(picked.map(p => p.id));
+  picked.sort((a, b) => a.start.localeCompare(b.start));
+
+  // Summary
+  $("sCount").textContent = picked.length;
+  $("sCost").textContent = money(spent);
+  $("sPrize").textContent = money(picked.reduce((t, p) => t + p.expPrize, 0));
+  $("sPts").textContent = picked.reduce((t, p) => t + p.expPts, 0).toFixed(1);
+
+  const tag = r => r.entry === "in" ? '<span class="tag in">Likely in</span>'
+                 : r.entry === "border" ? '<span class="tag border">Borderline</span>'
+                 : '<span class="tag out">Unlikely</span>';
+
+  $("plan").innerHTML = picked.length ? picked.map(p => `
+    <li>
+      <div><strong>${fmtDate(p.start)} · ${p.name}</strong> ${tag(p)}<br>
+        <span class="small">${p.city} · ${p.level} · ${p.how} · ${Math.round(p.p * 100)}% per match</span></div>
+      <div style="text-align:right;white-space:nowrap"><strong>${money(p.cost)}</strong><br>
+        <span class="small">exp. ${money(p.expPrize)} · ${p.expPts.toFixed(1)} pts</span></div>
+    </li>`).join("")
+    : '<li class="small">No events fit. Try a bigger budget, wider dates, or check your UTR against the entry cut-offs.</li>';
+
+  const left = s.budget - spent;
+  $("budgetNote").textContent = `${money(left)} of your ${money(s.budget)} budget left.` +
+    (skippedBudget ? ` ${skippedBudget} higher-scoring event${skippedBudget > 1 ? "s were" : " was"} left out on cost.` : "");
+
+  $("table").innerHTML = rows.map(r => `
+    <tr class="${pickedIds.has(r.id) ? "picked" : ""}">
+      <td><strong>${r.name}</strong><br><span class="why">${fmtDate(r.start)} · ${r.level} · ${r.how}</span></td>
+      <td>${tag(r)}</td>
+      <td class="num">${Math.round(r.p * 100)}%</td>
+      <td class="num">${r.expPts.toFixed(1)}</td>
+      <td class="num">${money(r.expPrize)}</td>
+      <td class="num">${money(r.cost)}</td>
+      <td class="num"><strong>${r.score}</strong></td>
+      <td><button class="x" title="Remove event" data-id="${r.id}">✕</button></td>
+    </tr>`).join("");
+}
+
+document.querySelectorAll("input, select").forEach(el => {
+  if (!el.id.startsWith("n")) el.addEventListener("input", render);
+});
+
+$("table").addEventListener("click", e => {
+  const id = e.target.dataset && e.target.dataset.id;
+  if (!id) return;
+  events = events.filter(ev => ev.id !== id);
+  saveEvents(); render();
+});
+
+$("addBtn").addEventListener("click", () => {
+  const name = $("nName").value.trim();
+  const start = $("nStart").value;
+  if (!name || !start) { alertBox("Add a name and a start date."); return; }
+  events.push({
+    id: "c" + Date.now(), name, city: $("nCity").value, start,
+    days: parseInt($("nDays").value) || 1, level: $("nLevel").value,
+    fee: +$("nFee").value || 0, purse: +$("nPurse").value || 0, pts: +$("nPts").value || 0,
+    cut: +$("nCut").value || 0, field: +$("nField").value || 10, draw: +$("nDraw").value
+  });
+  $("nName").value = "";
+  saveEvents(); render();
+  alertBox("Added " + name + ".");
+});
+
+$("resetBtn").addEventListener("click", () => {
+  events = SAMPLE.map((e, i) => ({...e, id: "s" + i}));
+  saveEvents(); render();
+});
+
+function alertBox(msg) {
+  let el = $("msg");
+  if (!el) {
+    el = document.createElement("p");
+    el.id = "msg"; el.className = "small";
+    $("addBtn").parentNode.after(el);
+  }
+  el.textContent = msg;
+}
+
+render();
+</script>
+</body>
+</html>

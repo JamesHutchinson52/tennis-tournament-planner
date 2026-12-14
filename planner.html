@@ -51,11 +51,11 @@
           <div class="row2">
             <div>
               <label for="from">From</label>
-              <input id="from" type="date" value="2027-01-01">
+              <input id="from" type="date" value="2026-12-14">
             </div>
             <div>
               <label for="to">To</label>
-              <input id="to" type="date" value="2027-07-31">
+              <input id="to" type="date" value="2027-12-31">
             </div>
           </div>
 
@@ -107,7 +107,7 @@
 
           <section class="block">
             <h2>Every event, scored</h2>
-            <p class="small">Green rows are in your schedule. Sorted by score (0–100) for your priorities.</p>
+            <p class="small"><span id="calNote"></span> Green rows are in your schedule. Sorted by score (0–100) for your priorities.</p>
             <div style="overflow-x:auto">
               <table>
                 <thead>
@@ -125,7 +125,7 @@
           <section class="block">
             <details>
               <summary>Add a tournament to the calendar</summary>
-              <p class="small">The calendar starts with a sample list. Add real events from the ITF, UTR Pro Tour or USTA calendars so the plan reflects your actual options.</p>
+              <p class="small">Every published ITF M15/M25 and UTR Pro Tennis Tour men's event is already loaded. Use this to add local opens, college events or anything else you're considering.</p>
               <div class="row2">
                 <div><label for="nName">Name</label><input id="nName" placeholder="e.g. ITF M15 Fayetteville"></div>
                 <div><label for="nCity">City</label>
@@ -169,6 +169,7 @@
                 <li><strong>Trip cost:</strong> distance is measured from your home city (any city worldwide) to each event; cost is entry fee + travel (driving cost for short trips, an airfare estimate for long ones) + hotel and food for each day of the event. Events in your home city cost only the entry fee.</li>
                 <li><strong>Schedule:</strong> takes the highest-scoring events in turn, skipping any that clash on dates or would push you over budget.</li>
               </ul>
+              <p class="small"><strong>Data:</strong> dates, locations, surfaces and prize money for ITF and UTR events come from the official calendars. Entry fees, entry cut-offs and field strength are estimates by level, as the calendars don't publish them. The ITF and UTR publish a few months ahead, so the calendar currently runs to April 2027. Local opens are illustrative samples.</p>
               <p class="small">All figures are estimates to compare events, not guarantees.</p>
             </details>
           </section>
@@ -181,6 +182,7 @@
     Built by <strong>James</strong> · BMIS 235 Final Project · Gonzaga University
   </footer>
 
+<script src="events-data.js"></script>
 <script>
 const CITIES = {
   "Spokane, WA": [47.66, -117.43], "Seattle, WA": [47.61, -122.33], "Portland, OR": [45.52, -122.68],
@@ -193,46 +195,47 @@ const CITIES = {
 };
 
 // Sample calendar. Events are illustrative; replace with real ones via "Add a tournament".
-const SAMPLE = [
-  {name:"Spokane Winter Open", city:"Spokane, WA", start:"2027-01-16", days:2, level:"Local open", fee:60, purse:1500, pts:0, cut:0, field:9.5, draw:32},
-  {name:"UTR Pro Tour Seattle", city:"Seattle, WA", start:"2027-01-22", days:3, level:"UTR Pro Tour", fee:125, purse:7500, pts:0, cut:11.0, field:11.8, draw:32},
-  {name:"ITF M15 Los Angeles", city:"Los Angeles, CA", start:"2027-02-01", days:7, level:"ITF M15", fee:70, purse:15000, pts:15, cut:12.3, field:12.6, draw:32},
-  {name:"Portland Indoor Open", city:"Portland, OR", start:"2027-02-13", days:2, level:"Local open", fee:75, purse:2500, pts:0, cut:0, field:10.2, draw:32},
-  {name:"ITF M25 Phoenix", city:"Phoenix, AZ", start:"2027-02-22", days:7, level:"ITF M25", fee:80, purse:30000, pts:25, cut:13.1, field:13.3, draw:32},
-  {name:"UTR Pro Tour Boise", city:"Boise, ID", start:"2027-03-05", days:3, level:"UTR Pro Tour", fee:110, purse:5000, pts:0, cut:10.8, field:11.4, draw:32},
-  {name:"ITF M15 Tucson", city:"Tucson, AZ", start:"2027-03-15", days:7, level:"ITF M15", fee:70, purse:15000, pts:15, cut:12.2, field:12.5, draw:32},
-  {name:"Salt Lake Spring Open", city:"Salt Lake City, UT", start:"2027-03-27", days:2, level:"Local open", fee:65, purse:2000, pts:0, cut:0, field:10.0, draw:32},
-  {name:"UTR Pro Tour Las Vegas", city:"Las Vegas, NV", start:"2027-04-09", days:3, level:"UTR Pro Tour", fee:125, purse:7500, pts:0, cut:11.2, field:11.9, draw:32},
-  {name:"ITF M25 Sacramento", city:"Sacramento, CA", start:"2027-04-19", days:7, level:"ITF M25", fee:80, purse:30000, pts:25, cut:13.0, field:13.2, draw:32},
-  {name:"Spokane Spring Classic", city:"Spokane, WA", start:"2027-05-08", days:2, level:"Local open", fee:60, purse:1500, pts:0, cut:0, field:9.6, draw:32},
-  {name:"UTR Pro Tour Denver", city:"Denver, CO", start:"2027-05-14", days:3, level:"UTR Pro Tour", fee:120, purse:7500, pts:0, cut:11.1, field:11.8, draw:32},
-  {name:"ITF M15 San Diego", city:"San Diego, CA", start:"2027-05-24", days:7, level:"ITF M15", fee:70, purse:15000, pts:15, cut:12.1, field:12.5, draw:32},
-  {name:"Pacific NW Open", city:"Seattle, WA", start:"2027-06-05", days:3, level:"Local open", fee:85, purse:4000, pts:0, cut:0, field:10.8, draw:32},
-  {name:"ITF M25 Dallas", city:"Dallas, TX", start:"2027-06-14", days:7, level:"ITF M25", fee:80, purse:30000, pts:25, cut:13.0, field:13.3, draw:32},
-  {name:"UTR Pro Tour Portland", city:"Portland, OR", start:"2027-06-25", days:3, level:"UTR Pro Tour", fee:120, purse:7500, pts:0, cut:11.0, field:11.7, draw:32},
-  {name:"ITF M15 Chicago", city:"Chicago, IL", start:"2027-07-12", days:7, level:"ITF M15", fee:70, purse:15000, pts:15, cut:12.2, field:12.6, draw:32},
-  {name:"Boise Summer Open", city:"Boise, ID", start:"2027-07-24", days:2, level:"Local open", fee:60, purse:2000, pts:0, cut:0, field:9.8, draw:32},
-  // UK & Europe
-  {name:"Surrey Winter Open", city:"Guildford, United Kingdom", lat:51.24, lon:-0.57, start:"2027-01-23", days:2, level:"Local open", fee:55, purse:1500, pts:0, cut:0, field:9.8, draw:32},
-  {name:"UTR Pro Tour London", city:"London, United Kingdom", lat:51.51, lon:-0.13, start:"2027-02-05", days:3, level:"UTR Pro Tour", fee:120, purse:7000, pts:0, cut:11.0, field:11.7, draw:32},
-  {name:"ITF M15 Loughborough", city:"Loughborough, United Kingdom", lat:52.77, lon:-1.20, start:"2027-02-15", days:7, level:"ITF M15", fee:70, purse:15000, pts:15, cut:12.2, field:12.5, draw:32},
-  {name:"London Indoor Open", city:"London, United Kingdom", lat:51.51, lon:-0.13, start:"2027-03-06", days:2, level:"Local open", fee:70, purse:2500, pts:0, cut:0, field:10.3, draw:32},
-  {name:"ITF M25 Glasgow", city:"Glasgow, United Kingdom", lat:55.86, lon:-4.25, start:"2027-03-15", days:7, level:"ITF M25", fee:80, purse:30000, pts:25, cut:13.0, field:13.2, draw:32},
-  {name:"UTR Pro Tour Manchester", city:"Manchester, United Kingdom", lat:53.48, lon:-2.24, start:"2027-04-02", days:3, level:"UTR Pro Tour", fee:115, purse:6000, pts:0, cut:10.9, field:11.5, draw:32},
-  {name:"ITF M15 Nottingham", city:"Nottingham, United Kingdom", lat:52.95, lon:-1.15, start:"2027-04-12", days:7, level:"ITF M15", fee:70, purse:15000, pts:15, cut:12.1, field:12.4, draw:32},
-  {name:"Kent Spring Open", city:"Tunbridge Wells, United Kingdom", lat:51.13, lon:0.26, start:"2027-05-01", days:2, level:"Local open", fee:55, purse:1500, pts:0, cut:0, field:9.7, draw:32},
-  {name:"ITF M25 Lyon", city:"Lyon, France", lat:45.76, lon:4.84, start:"2027-05-17", days:7, level:"ITF M25", fee:80, purse:30000, pts:25, cut:13.0, field:13.3, draw:32},
-  {name:"ITF M15 Madrid", city:"Madrid, Spain", lat:40.42, lon:-3.70, start:"2027-06-07", days:7, level:"ITF M15", fee:70, purse:15000, pts:15, cut:12.2, field:12.6, draw:32},
-  {name:"UTR Pro Tour Amsterdam", city:"Amsterdam, Netherlands", lat:52.37, lon:4.90, start:"2027-06-18", days:3, level:"UTR Pro Tour", fee:120, purse:7000, pts:0, cut:11.0, field:11.7, draw:32},
-  {name:"ITF M25 Roehampton", city:"London, United Kingdom", lat:51.46, lon:-0.24, start:"2027-07-05", days:7, level:"ITF M25", fee:80, purse:30000, pts:25, cut:13.1, field:13.3, draw:32},
-  {name:"Surrey Summer Open", city:"Guildford, United Kingdom", lat:51.24, lon:-0.57, start:"2027-07-17", days:2, level:"Local open", fee:55, purse:2000, pts:0, cut:0, field:9.9, draw:32}
+// Local opens are illustrative samples. ITF and UTR events below come from the official calendars (events-data.js).
+const LOCAL_SAMPLES = [
+  {name:"Spokane Winter Open (sample)", city:"Spokane, WA", start:"2027-01-16", days:2, level:"Local open", fee:60, purse:1500, pts:0, cut:0, field:9.5, draw:32},
+  {name:"Portland Indoor Open (sample)", city:"Portland, OR", start:"2027-02-13", days:2, level:"Local open", fee:75, purse:2500, pts:0, cut:0, field:10.2, draw:32},
+  {name:"Salt Lake Spring Open (sample)", city:"Salt Lake City, UT", start:"2027-03-27", days:2, level:"Local open", fee:65, purse:2000, pts:0, cut:0, field:10.0, draw:32},
+  {name:"Spokane Spring Classic (sample)", city:"Spokane, WA", start:"2027-05-08", days:2, level:"Local open", fee:60, purse:1500, pts:0, cut:0, field:9.6, draw:32},
+  {name:"Pacific NW Open (sample)", city:"Seattle, WA", start:"2027-06-05", days:3, level:"Local open", fee:85, purse:4000, pts:0, cut:0, field:10.8, draw:32},
+  {name:"Boise Summer Open (sample)", city:"Boise, ID", start:"2027-07-24", days:2, level:"Local open", fee:60, purse:2000, pts:0, cut:0, field:9.8, draw:32},
+  {name:"Surrey Winter Open (sample)", city:"Guildford, United Kingdom", lat:51.24, lon:-0.57, start:"2027-01-23", days:2, level:"Local open", fee:55, purse:1500, pts:0, cut:0, field:9.8, draw:32},
+  {name:"London Indoor Open (sample)", city:"London, United Kingdom", lat:51.51, lon:-0.13, start:"2027-03-06", days:2, level:"Local open", fee:70, purse:2500, pts:0, cut:0, field:10.3, draw:32},
+  {name:"Kent Spring Open (sample)", city:"Tunbridge Wells, United Kingdom", lat:51.13, lon:0.26, start:"2027-05-01", days:2, level:"Local open", fee:55, purse:1500, pts:0, cut:0, field:9.7, draw:32},
+  {name:"Surrey Summer Open (sample)", city:"Guildford, United Kingdom", lat:51.24, lon:-0.57, start:"2027-07-17", days:2, level:"Local open", fee:55, purse:2000, pts:0, cut:0, field:9.9, draw:32}
 ];
+
+// Estimates by level, used where the calendars don't publish a figure.
+function estimates(level, purse) {
+  if (level === "ITF M15") return {fee: 40, pts: 15, cut: 12.0, field: 12.4, draw: 32};
+  if (level === "ITF M25") return {fee: 40, pts: 25, cut: 12.8, field: 13.1, draw: 32};
+  // UTR Pro Tennis Tour: entry strength rises with prize money
+  if (purse >= 25000) return {fee: 100, pts: 0, cut: 11.5, field: 12.0, draw: 32};
+  if (purse >= 20000) return {fee: 100, pts: 0, cut: 11.2, field: 11.8, draw: 32};
+  return {fee: 75, pts: 0, cut: 10.5, field: 11.2, draw: 32};
+}
+function dayCount(a, b) { return Math.round((new Date(b + "T12:00:00") - new Date(a + "T12:00:00")) / 864e5) + 1; }
+const OFFICIAL = [
+  ...ITF_EVENTS.map(([cat, town, place, lat, lon, start, end, purse, surface]) => {
+    const level = "ITF " + cat;
+    return {name: `${cat} ${town}`, city: place, lat, lon, start, days: dayCount(start, end), level, purse, surface, official: true, ...estimates(level, purse)};
+  }),
+  ...UTR_EVENTS.map(([name, place, lat, lon, start, end, purse, surface]) => ({
+    name: `UTR PTT ${name}`, city: place, lat, lon, start, days: dayCount(start, end), level: "UTR Pro Tour",
+    purse, surface, official: true, hospitality: /hospitality/.test(name), ...estimates("UTR Pro Tour", purse)
+  }))
+];
+const SAMPLE = [...OFFICIAL, ...LOCAL_SAMPLES];
 
 // Share of total prize money / winner's points by finishing position (champion first).
 const PRIZE_SHARE = [0.15, 0.09, 0.055, 0.032, 0.019, 0.011, 0.006];
 const PTS_SHARE   = [1, 0.6, 0.36, 0.2, 0.1, 0.03, 0];
 
-const STORE_KEY = "tp-events-v2";
+const STORE_KEY = "tp-events-v3";
 let events = loadEvents();
 
 function loadEvents() {
@@ -349,7 +352,7 @@ function analyse(ev, s) {
   else {
     if (dist <= s.driveLimit) { travel = dist * 2 * 0.35; how = `drive ${Math.round(dist)} mi`; }
     else { travel = 150 + dist * 2 * 0.11 + 60; how = `fly ${Math.round(dist)} mi`; }
-    stay = ev.days * (s.hotel + s.food);
+    stay = ev.days * ((ev.hospitality ? 0 : s.hotel) + s.food);
   }
   const cost = ev.fee + travel + stay;
 
@@ -430,7 +433,7 @@ function render() {
   $("plan").innerHTML = picked.length ? picked.map(p => `
     <li>
       <div><strong>${fmtDate(p.start)} · ${p.name}</strong> ${tag(p)}<br>
-        <span class="small">${p.city} · ${p.level} · ${p.how} · ${Math.round(p.p * 100)}% per match</span></div>
+        <span class="small">${p.city} · ${p.level}${p.surface ? " · " + p.surface : ""} · ${p.how}${p.hospitality ? " · hotel provided" : ""} · ${Math.round(p.p * 100)}% per match</span></div>
       <div style="text-align:right;white-space:nowrap"><strong>${money(p.cost)}</strong><br>
         <span class="small">exp. ${money(p.expPrize)} · ${p.expPts.toFixed(1)} pts</span></div>
     </li>`).join("")
@@ -442,7 +445,7 @@ function render() {
 
   $("table").innerHTML = rows.map(r => `
     <tr class="${pickedIds.has(r.id) ? "picked" : ""}">
-      <td><strong>${r.name}</strong><br><span class="why">${fmtDate(r.start)} · ${r.level} · ${r.how}</span></td>
+      <td><strong>${r.name}</strong><br><span class="why">${fmtDate(r.start)} · ${r.level}${r.surface ? " · " + r.surface : ""} · ${r.city} · ${r.how}${r.hospitality ? " · hotel provided" : ""}</span></td>
       <td>${tag(r)}</td>
       <td class="num">${Math.round(r.p * 100)}%</td>
       <td class="num">${r.expPts.toFixed(1)}</td>
@@ -495,6 +498,8 @@ function alertBox(msg) {
   el.textContent = msg;
 }
 
+try { const t = new Date(); t.setMinutes(t.getMinutes() - t.getTimezoneOffset()); $("from").value = t.toISOString().slice(0, 10); } catch (e) {}
+$("calNote").textContent = `${ITF_EVENTS.length} ITF M15/M25 and ${UTR_EVENTS.length} UTR Pro Tennis Tour men's events from the official calendars (updated ${CALENDAR_UPDATED}).`;
 render();
 </script>
 </body>

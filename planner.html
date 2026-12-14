@@ -211,14 +211,28 @@ const SAMPLE = [
   {name:"ITF M25 Dallas", city:"Dallas, TX", start:"2027-06-14", days:7, level:"ITF M25", fee:80, purse:30000, pts:25, cut:13.0, field:13.3, draw:32},
   {name:"UTR Pro Tour Portland", city:"Portland, OR", start:"2027-06-25", days:3, level:"UTR Pro Tour", fee:120, purse:7500, pts:0, cut:11.0, field:11.7, draw:32},
   {name:"ITF M15 Chicago", city:"Chicago, IL", start:"2027-07-12", days:7, level:"ITF M15", fee:70, purse:15000, pts:15, cut:12.2, field:12.6, draw:32},
-  {name:"Boise Summer Open", city:"Boise, ID", start:"2027-07-24", days:2, level:"Local open", fee:60, purse:2000, pts:0, cut:0, field:9.8, draw:32}
+  {name:"Boise Summer Open", city:"Boise, ID", start:"2027-07-24", days:2, level:"Local open", fee:60, purse:2000, pts:0, cut:0, field:9.8, draw:32},
+  // UK & Europe
+  {name:"Surrey Winter Open", city:"Guildford, United Kingdom", lat:51.24, lon:-0.57, start:"2027-01-23", days:2, level:"Local open", fee:55, purse:1500, pts:0, cut:0, field:9.8, draw:32},
+  {name:"UTR Pro Tour London", city:"London, United Kingdom", lat:51.51, lon:-0.13, start:"2027-02-05", days:3, level:"UTR Pro Tour", fee:120, purse:7000, pts:0, cut:11.0, field:11.7, draw:32},
+  {name:"ITF M15 Loughborough", city:"Loughborough, United Kingdom", lat:52.77, lon:-1.20, start:"2027-02-15", days:7, level:"ITF M15", fee:70, purse:15000, pts:15, cut:12.2, field:12.5, draw:32},
+  {name:"London Indoor Open", city:"London, United Kingdom", lat:51.51, lon:-0.13, start:"2027-03-06", days:2, level:"Local open", fee:70, purse:2500, pts:0, cut:0, field:10.3, draw:32},
+  {name:"ITF M25 Glasgow", city:"Glasgow, United Kingdom", lat:55.86, lon:-4.25, start:"2027-03-15", days:7, level:"ITF M25", fee:80, purse:30000, pts:25, cut:13.0, field:13.2, draw:32},
+  {name:"UTR Pro Tour Manchester", city:"Manchester, United Kingdom", lat:53.48, lon:-2.24, start:"2027-04-02", days:3, level:"UTR Pro Tour", fee:115, purse:6000, pts:0, cut:10.9, field:11.5, draw:32},
+  {name:"ITF M15 Nottingham", city:"Nottingham, United Kingdom", lat:52.95, lon:-1.15, start:"2027-04-12", days:7, level:"ITF M15", fee:70, purse:15000, pts:15, cut:12.1, field:12.4, draw:32},
+  {name:"Kent Spring Open", city:"Tunbridge Wells, United Kingdom", lat:51.13, lon:0.26, start:"2027-05-01", days:2, level:"Local open", fee:55, purse:1500, pts:0, cut:0, field:9.7, draw:32},
+  {name:"ITF M25 Lyon", city:"Lyon, France", lat:45.76, lon:4.84, start:"2027-05-17", days:7, level:"ITF M25", fee:80, purse:30000, pts:25, cut:13.0, field:13.3, draw:32},
+  {name:"ITF M15 Madrid", city:"Madrid, Spain", lat:40.42, lon:-3.70, start:"2027-06-07", days:7, level:"ITF M15", fee:70, purse:15000, pts:15, cut:12.2, field:12.6, draw:32},
+  {name:"UTR Pro Tour Amsterdam", city:"Amsterdam, Netherlands", lat:52.37, lon:4.90, start:"2027-06-18", days:3, level:"UTR Pro Tour", fee:120, purse:7000, pts:0, cut:11.0, field:11.7, draw:32},
+  {name:"ITF M25 Roehampton", city:"London, United Kingdom", lat:51.46, lon:-0.24, start:"2027-07-05", days:7, level:"ITF M25", fee:80, purse:30000, pts:25, cut:13.1, field:13.3, draw:32},
+  {name:"Surrey Summer Open", city:"Guildford, United Kingdom", lat:51.24, lon:-0.57, start:"2027-07-17", days:2, level:"Local open", fee:55, purse:2000, pts:0, cut:0, field:9.9, draw:32}
 ];
 
 // Share of total prize money / winner's points by finishing position (champion first).
 const PRIZE_SHARE = [0.15, 0.09, 0.055, 0.032, 0.019, 0.011, 0.006];
 const PTS_SHARE   = [1, 0.6, 0.36, 0.2, 0.1, 0.03, 0];
 
-const STORE_KEY = "tp-events-v1";
+const STORE_KEY = "tp-events-v2";
 let events = loadEvents();
 
 function loadEvents() {
@@ -330,7 +344,8 @@ function analyse(ev, s) {
   // Trip cost
   const dist = miles([s.home.lat, s.home.lon], coordsOf(ev));
   let travel = 0, stay = 0, how;
-  if (dist < 25) { how = "home event"; }
+  if (dist < 3) { how = "home event"; }
+  else if (dist < 40) { travel = dist * 2 * 0.35 * ev.days; how = `daily commute ${Math.round(dist)} mi`; }
   else {
     if (dist <= s.driveLimit) { travel = dist * 2 * 0.35; how = `drive ${Math.round(dist)} mi`; }
     else { travel = 150 + dist * 2 * 0.11 + 60; how = `fly ${Math.round(dist)} mi`; }
